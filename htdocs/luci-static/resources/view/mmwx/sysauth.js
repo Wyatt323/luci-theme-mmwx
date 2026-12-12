@@ -4,20 +4,10 @@
 
 return view.extend({
 	render() {
-		const form = document.querySelector('form');
-		const btn = document.querySelector('button');
-
-		const dlg = ui.showModal(
-			'OpenWrt',
-			[
-				E('div', { 'class': 'mmwx-login-intro' }, [
-					E('span', { 'class': 'mmwx-login-mark', 'aria-hidden': 'true' }, '✦'),
-					E('span', {}, _('Authorization Required'))
-				]),
-				...Array.from(document.querySelectorAll('section > *'))
-			],
-			'login'
-		);
+		const form = document.getElementById('mmwx-login-form');
+		const section = form.parentElement;
+		const btn = section.querySelector('button[form="mmwx-login-form"]');
+		ui.showModal('OpenWrt', Array.from(section.children), 'login');
 
 		let submitting = false;
 		form.addEventListener('submit', (ev) => {
@@ -31,8 +21,8 @@ return view.extend({
 			btn.textContent = _('Logging in…');
 		});
 
-		const username = document.querySelector('input[name="luci_username"]');
-		(username && !username.value ? username : document.querySelector('input[type="password"]')).focus();
+		const { luci_username, luci_password } = form.elements;
+		(luci_username.value ? luci_password : luci_username).focus();
 
 		return '';
 	},

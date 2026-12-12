@@ -18,6 +18,7 @@
   --mmwx-blue: #add8e6;
   --mmwx-pink: #fdbcb4;
   --mmwx-mint: #98ff98;
+  --mmwx-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m3 6 5 5 5-5' fill='none' stroke='%232d3748' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   --mmwx-ease: cubic-bezier(.22, 1, .36, 1);
 }
 body {
@@ -152,6 +153,7 @@ header .fill .status span:hover { box-shadow: 3px 3px 0 var(--mmwx-ink); }
   border-radius: 20px;
   overflow: hidden;
 }
+#view > h2, .cbi-map > h2, .cbi-section > h3:first-child { border-radius: 16px; }
 .cbi-section > h3:first-child, .panel-title,
 .cbi-section > h4:first-child { color: #0f172a; font-weight: 900; }
 /* Large content surfaces use depth rather than a full-width dark outline. */
@@ -205,15 +207,382 @@ tr:hover > td, .tr:hover > .td { background-color: #f1faf3; }
 }
 .btn:focus-visible, .cbi-button:focus-visible, a:focus-visible,
 input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid #22c55e; outline-offset: 3px; }
-input:not([type="file"]):not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]),
-select, textarea, .cbi-dropdown:not(.btn):not(.cbi-button) {
-  border-color: #9ba7b6;
-  border-radius: 10px;
+/* Shared fields, including plugin inputs without cbi-* classes. */
+body.logged-in :is(
+  input:where(:not([type]), [type="text"], [type="password"], [type="search"], [type="number"],
+    [type="url"], [type="email"], [type="tel"], [type="date"], [type="time"], [type="datetime-local"]),
+  textarea, select, .cbi-dropdown
+):not(.btn):not(.cbi-button) {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-height: 2.5rem;
+  padding: .38rem .75rem;
+  border: 2px solid #8796aa;
+  border-radius: 11px;
   background-color: #fff;
-  color: #0f172a;
+  color: #172338;
+  box-shadow: 0 2px 0 #e1e6eb;
+  line-height: 1.4;
+  vertical-align: middle;
+  transition: border-color .14s, box-shadow .14s, background-color .14s;
 }
-input[type="checkbox"], input[type="radio"] { accent-color: var(--primary); }
-input[type="file"] { color: #334155; }
+.cbi-value-title { color: var(--mmwx-ink); font-weight: 700; }
+.cbi-value-description, .cbi-section-descr, .cbi-map-descr {
+  opacity: 1;
+  line-height: 1.6;
+  color: #526179;
+  overflow-wrap: anywhere;
+}
+.cbi-value-description { font-size: .82rem; }
+.cbi-tabcontainer > .cbi-value:nth-of-type(even) { background: #fffbf8; }
+.cbi-section-node > :is(.cbi-tabcontainer, [data-tab-title]) { flex-direction: column; gap: .875rem; }
+.cbi-value-field, .cbi-value, .cbi-section-node, .modal > * { min-width: 0; }
+.cbi-value-field :where(input, textarea)::placeholder { color: #65758b; opacity: 1; }
+.cbi-value-field .control-group:has(.cbi-input-password) { display: flex; align-items: center; gap: .5rem; max-width: 100%; }
+.cbi-value-field .control-group > .cbi-input-password { flex: 1 1 15rem; min-width: 0; width: 0; }
+.cbi-value-field textarea { resize: vertical; }
+.cbi-value-field .cbi-radio { display: inline-flex; align-items: center; gap: .35rem; }
+.cbi-value-field .cbi-radio > label { cursor: pointer; }
+.cbi-value-field .cbi-dropdown .zonebadge { border-radius: 6px; }
+.cbi-value-field .cbi-dropdown .ifacebadge { border-radius: 5px; }
+.cbi-value-field .cbi-dropdown [unselectable] input[type="text"] { min-width: 0; max-width: 100%; }
+.cbi-value > .cbi-value-field > div:where(:not(.control-group, .cbi-dynlist)) > :is(.cbi-input-text, .cbi-input-select):not([size]),
+.cbi-value > .cbi-value-field > :is(select, .cbi-dropdown, .cbi-dynlist, input:where([type="text"], [type="password"], [type="search"])):not(.btn,.cbi-button,[size]) {
+  width: var(--mmwx-field-width, 18rem);
+  min-width: 0;
+}
+body.logged-in :is(select, .cbi-dropdown):not(.btn):not(.cbi-button) {
+  cursor: pointer;
+  border-color: var(--mmwx-ink);
+  font-weight: 650;
+  box-shadow: 2px 2px 0 var(--mmwx-ink);
+  touch-action: manipulation;
+}
+body.logged-in select:not(.btn):not(.cbi-button):where(:not([multiple]):is(:not([size]), [size="1"], [size="0"])) {
+  padding-right: 2.25rem;
+  background-image: var(--mmwx-chevron);
+  background-position: right .72rem center;
+  background-size: 1rem;
+  background-repeat: no-repeat;
+  text-overflow: ellipsis;
+}
+body.logged-in select:is([multiple], [size]:not([size="1"], [size="0"])):not(.btn):not(.cbi-button) {
+  height: auto;
+  padding: .3rem;
+  background-image: none;
+}
+select option { background: #fff; color: var(--mmwx-ink); }
+select option:disabled { color: #6b778c; }
+select optgroup { color: #116a34; font-weight: 800; }
+
+/* Use the browser's own select and keyboard navigation. Older engines keep their system picker. */
+@supports (appearance: base-select) and selector(select::picker(select)) {
+  select:where(:not([multiple],.btn,.cbi-button):is(:not([size]), [size="1"], [size="0"])),
+  select:where(:not([multiple],.btn,.cbi-button):is(:not([size]), [size="1"], [size="0"]))::picker(select) {
+    appearance: base-select;
+  }
+  select::picker-icon { display: none; }
+  body.logged-in select:open:not(.btn):not(.cbi-button) { background-image: none; position: relative; }
+  select:open::picker-icon {
+    display: block;
+    content: "";
+    position: absolute;
+    right: .72rem;
+    top: calc(50% - .5rem);
+    width: 1rem;
+    height: 1rem;
+    transform: rotate(180deg);
+    background: var(--mmwx-chevron) center / contain no-repeat;
+  }
+  select::picker(select) {
+    box-sizing: border-box;
+    min-width: min(anchor-size(width), calc(100vw - 1.5rem));
+    max-width: min(32rem, calc(100vw - 1.5rem));
+    max-height: min(22rem, 48dvh);
+    margin-block: .35rem;
+    padding: .3rem;
+    border: 2px solid var(--mmwx-ink);
+    border-radius: 13px;
+    background: #fff;
+    box-shadow: 3px 3px 0 var(--mmwx-ink);
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #96b5ab transparent;
+  }
+  select option {
+    min-height: 2.4rem;
+    padding: .45rem .7rem;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    border-radius: 8px;
+    line-height: 1.4;
+  }
+  select option::checkmark { order: 1; margin-left: auto; color: #116a34; }
+  select option:checked { background: var(--mmwx-blue); font-weight: 750; }
+  select option:where(:hover, :focus-visible):not(:disabled) { background: #e3f7ea; }
+  select option:checked:is(:hover, :focus-visible) { background: var(--mmwx-blue); box-shadow: inset 0 0 0 2px var(--mmwx-ink); }
+}
+
+/* LuCI 25.12 keeps a preview list in the field while positioning the real list above or below. */
+body.logged-in .cbi-dropdown:not(.btn):not(.cbi-button) { padding: .25rem 0 .25rem .6rem; }
+.cbi-dropdown > ul:not(.dropdown) { min-width: 0; overflow: hidden; gap: .25rem; }
+.cbi-dropdown > ul:not(.dropdown) > li[display] {
+  min-width: 0;
+  border-left: 0;
+  color: inherit;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+}
+.cbi-dropdown[multiple] > ul:not(.dropdown) { flex-wrap: wrap; }
+.cbi-dropdown[multiple] > ul:not(.dropdown) > li[display] {
+  flex: 0 1 auto;
+  max-width: 100%;
+  padding: .18rem .48rem;
+  border-radius: 7px;
+  background: #def2f8;
+}
+.cbi-dropdown > .more { font-size: .9em; color: #526179; }
+.cbi-dropdown > .open {
+  flex: 0 0 2.35rem;
+  align-self: stretch;
+  justify-content: center;
+  min-height: 1.6rem;
+  height: auto;
+  padding: 0;
+  mask-image: none;
+  background: none;
+  cursor: pointer;
+}
+.cbi-dropdown > .open::after {
+  content: "";
+  width: 1rem;
+  height: 1rem;
+  background: var(--mmwx-ink);
+  mask: var(--mmwx-chevron) center / contain no-repeat;
+  transition: transform .16s var(--mmwx-ease);
+}
+.cbi-dropdown[open] > .open::after { transform: rotate(180deg); }
+.cbi-dropdown[open] { z-index: 60; }
+.cbi-dropdown[open] > ul.dropdown {
+  box-sizing: border-box;
+  left: -2px;
+  width: calc(100% + 4px);
+  max-width: calc(100vw - 1.5rem);
+  margin-block: .25rem;
+  padding: .3rem;
+  border: 2px solid var(--mmwx-ink);
+  border-radius: 13px;
+  background: #fff;
+  box-shadow: 3px 3px 0 var(--mmwx-ink);
+  text-align: left;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #96b5ab transparent;
+  /* LuCI moves keyboard focus on transitionend. */
+  transition: max-height .12s ease-out;
+}
+/* LuCI sets both offsets inline for its touch picker. Leave room for the shadow. */
+.cbi-dropdown[open] > ul.dropdown[style*="right:"] {
+  width: auto;
+  min-width: 0;
+  margin-inline: .65rem !important;
+}
+.cbi-dropdown[open] > ul.dropdown > li {
+  min-height: 2.4rem;
+  padding: .45rem .65rem;
+  border: 0;
+  border-radius: 8px;
+  color: var(--mmwx-ink);
+  line-height: 1.4;
+  font-weight: 500;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  list-style: none;
+  transition: background-color .1s, box-shadow .1s;
+}
+.cbi-dropdown[open] > ul.dropdown > li:is(.focus, :hover, :focus-visible):not([unselectable]) {
+  background: #e3f7ea;
+  box-shadow: inset 0 0 0 1px #7cb594;
+  outline: 0;
+}
+.cbi-dropdown[open] > ul.dropdown > li[selected] { background: var(--mmwx-blue); font-weight: 750; }
+.cbi-dropdown[open] > ul.dropdown > li[selected]:is(.focus, :hover, :focus-visible) {
+  background: var(--mmwx-blue);
+  box-shadow: inset 0 0 0 2px var(--mmwx-ink);
+}
+.cbi-dropdown:not([multiple])[open] > ul.dropdown > li[selected]::after {
+  content: "✓";
+  margin-left: auto;
+  padding-left: .5rem;
+  color: #116a34;
+  font-weight: 900;
+}
+.cbi-dropdown > ul > li :is(label, .zonebadge, .ifacebadge, span) {
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.cbi-dropdown[open] > ul.dropdown > li[unselectable] { cursor: default; }
+.cbi-dropdown[open] > ul.dropdown > li:has(.create-item-input) { opacity: 1; padding: .25rem; }
+.cbi-dropdown[open] > ul.dropdown > li .create-item-input { min-width: 0; width: 100%; }
+[data-page="admin-status-overview"] #view .cbi-section:has(.cbi-dropdown[open]),
+.ifacebox:has(.cbi-dropdown[open]) { overflow: visible; }
+
+/* Keep the action and the split arrow separate LuCI click targets. */
+body.logged-in .cbi-dropdown:is(.btn,.cbi-button) {
+  display: inline-flex;
+  padding: 0;
+  align-items: stretch;
+  min-height: 2.5rem;
+  height: auto;
+  transform: none;
+  filter: none;
+}
+.cbi-dropdown:is(.btn,.cbi-button) > ul:not(.dropdown) { align-items: center; margin: 0 .75rem; }
+.cbi-dropdown:is(.btn,.cbi-button) > ul:not(.dropdown) > li[display] { color: inherit; white-space: nowrap; }
+.cbi-dropdown:is(.btn,.cbi-button) > .open { color: inherit; }
+.cbi-dropdown:is(.btn,.cbi-button) > .open::after { background: currentColor; }
+.cbi-dropdown:is(.btn,.cbi-button) > .open:hover { background-color: #ffffff29; }
+.cbi-dropdown:is(.btn,.cbi-button)[open] > ul.dropdown:not([style*="right:"]) {
+  left: auto;
+  right: -2px;
+  width: max-content;
+  min-width: calc(100% + 4px);
+  max-width: min(18rem, 75vw);
+}
+
+/* Scrollable tables can be shorter than a single option. Let these popups
+   follow their trigger outside the scroll box, including horizontal scroll. */
+@supports (top: anchor(bottom)) and (position-try-fallbacks: flip-block) {
+  :is(.cbi-tblsection, table, .table) .cbi-dropdown[open] { anchor-name: --mmwx-table-field; }
+  :is(.cbi-tblsection, table, .table) .cbi-dropdown[open] > ul.dropdown {
+    --picker-width: min(max(16rem, anchor-size(width)), calc(100vw - 1.5rem));
+    position: fixed;
+    position-anchor: --mmwx-table-field;
+    position-try-fallbacks: flip-block;
+    top: anchor(bottom) !important;
+    bottom: auto !important;
+    left: clamp(.75rem, anchor(left), calc(100vw - var(--picker-width) - .75rem)) !important;
+    right: auto !important;
+    margin-inline: 0 !important;
+    width: var(--picker-width);
+    min-width: 0;
+    max-height: min(20rem, 40dvh) !important;
+    font-size: .875rem;
+    transition: box-shadow .12s ease-out;
+  }
+}
+@supports not ((top: anchor(bottom)) and (position-try-fallbacks: flip-block)) {
+  :is(.cbi-tblsection, table, .table):has(.cbi-dropdown) { overflow: visible; }
+}
+
+/* Dynamic lists, checkbox/radio groups and field feedback. */
+.cbi-value-field .cbi-dynlist { max-width: 100%; padding-right: 0; gap: .55rem; }
+.cbi-dynlist > :is(.item, .add-item) { width: 100%; min-width: 0; max-width: 100%; }
+.cbi-dynlist > .item > span, .cbi-dynlist > .add-item:not([ondrop]) > input.cbi-input-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 0;
+  border: 2px solid #8796aa;
+  border-right: 0;
+  border-radius: 10px 0 0 10px;
+  color: var(--mmwx-ink);
+  box-shadow: none;
+}
+.cbi-dynlist > .item > span {
+  background: #f1f8fb;
+  min-height: 2.5rem;
+  height: auto;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  padding: .45rem .7rem;
+}
+.cbi-dynlist > .item::after, .cbi-dynlist > .add-item .cbi-button-add {
+  flex: 0 0 2.5rem;
+  height: auto;
+  min-height: 2.5rem;
+  align-self: stretch;
+  border: 2px solid var(--mmwx-ink);
+  border-radius: 0 10px 10px 0;
+  font-weight: 800;
+  font-size: 1.1rem;
+  box-shadow: none;
+}
+.cbi-dynlist > .item::after { background: var(--mmwx-pink); color: #552733; }
+.cbi-dynlist > .item.dragging { opacity: .6; }
+.cbi-dynlist > .item > span { pointer-events: auto; cursor: grab; }
+.cbi-dynlist > .add-item.control-group { gap: 0; }
+.cbi-dynlist > .add-item.control-group .cbi-button-add:is(:hover, :active) { transform: none; box-shadow: none; filter: brightness(1.08); }
+.cbi-dynlist > .add-item > .cbi-dropdown { min-width: 0; width: 100%; }
+.cbi-dynlist > .item:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 10px; }
+body.logged-in input:is([type="radio"],[type="checkbox"]) {
+  box-sizing: border-box;
+  flex: none;
+  width: 1.15rem !important;
+  height: 1.15rem !important;
+  margin: 0;
+  padding: 0;
+  top: auto;
+  right: auto;
+  vertical-align: middle;
+  cursor: pointer;
+  accent-color: var(--primary);
+  transition: background-color .12s, box-shadow .12s, border-color .12s;
+}
+body.logged-in input[type="checkbox"] { border: 2px solid var(--mmwx-ink); border-radius: 5px; }
+body.logged-in input[type="checkbox"]:checked { background-color: var(--primary); background-size: 78%; }
+body.logged-in input[type="checkbox"]:indeterminate { background: linear-gradient(white,white) center / 70% 2px no-repeat var(--primary); }
+.cbi-checkbox { gap: .48rem; }
+.cbi-value-field label > input:is([type="checkbox"],[type="radio"]) { margin-inline-end: .4rem; }
+.cbi-page-actions { flex-wrap: wrap; row-gap: .75rem; }
+.cbi-page-actions .cbi-button, .cbi-page-actions .cbi-button-apply + .cbi-button-save {
+  border: 2px solid var(--mmwx-ink);
+  font-weight: 800;
+}
+@media (hover: hover) {
+  body.logged-in :is(select, .cbi-dropdown, textarea, input.cbi-input-text, input[type="search"]):not(.btn,.cbi-button):where(:not([disabled], [readonly], [open], :focus-within)):hover {
+    background-color: #f5fbff;
+    border-color: #34516a;
+    box-shadow: 2px 2px 0 var(--mmwx-ink);
+  }
+}
+body.logged-in :is(input, textarea, select, .cbi-dropdown):not(.btn):not(.cbi-button):is(:focus, [open], :focus-within):not([disabled]) {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px #bcf0cf, 2px 3px 0 var(--mmwx-ink);
+  outline: 2px solid transparent;
+}
+body.logged-in :is(input, textarea, select, .cbi-dropdown):not(.btn):not(.cbi-button):is([disabled], :disabled, [readonly], [aria-disabled="true"]) {
+  cursor: not-allowed;
+  opacity: 1;
+  color: #5d6b7b;
+  border-color: #b6c1cd;
+  background-color: #f0f3f6;
+  box-shadow: none;
+}
+body.logged-in :is(input, textarea)[readonly]:not(.btn):not(.cbi-button):not([disabled]) { cursor: text; }
+body.logged-in input:is([type="radio"], [type="checkbox"]):disabled:not(.btn,.cbi-button) { opacity: .65; }
+body.logged-in input[type="checkbox"]:checked:disabled:not(.btn,.cbi-button) { background-color: #457a59; }
+body.logged-in :is(input, textarea, select, .cbi-dropdown):not(.btn):not(.cbi-button):is([aria-invalid="true"], .cbi-input-invalid) {
+  border-color: #bd3451 !important;
+  color: #9c193e !important;
+  box-shadow: 0 0 0 3px #ffe2e6;
+}
+@media (max-width: 768px) {
+  .cbi-value > .cbi-value-title { float: none; text-align: left; display: block; width: auto; line-height: 1.5; margin-bottom: .35rem; }
+  .cbi-value > .cbi-value-field { display: block; --mmwx-field-width: 100%; }
+  .cbi-value-field textarea { width: 100%; }
+  .cbi-value-field :is(input[type="text"], input[type="password"], input[type="search"], textarea, select) { font-size: 1rem; }
+  .cbi-value-field :is(.cbi-input-select, .cbi-dropdown, .cbi-input-text, .cbi-input-password, textarea) { min-width: 0; }
+  .cbi-page-actions { gap: .7rem; padding: 1rem .5rem; }
+  .cbi-dropdown[open] > ul.dropdown > li { min-height: 2.75rem; }
+  .cbi-section-table-row .td.cbi-value-field:has(.cbi-dropdown, .cbi-input-select) { min-width: min(11rem, 100%); }
+  .cbi-section-table-row .td.cbi-value-field > * { max-width: 100%; }
+}
+
+input[type="file"] { min-width: 0; max-width: 100%; height: auto; padding: .35rem .5rem; border-radius: 9px; color: #334155; }
 input[type="file"]::file-selector-button {
   margin-right: .5rem;
   padding: .3rem .55rem;
@@ -287,8 +656,25 @@ input[type="file"]::file-selector-button {
   margin: 0 !important;
   border-right: 2px solid var(--mmwx-ink) !important;
 }
-.alert-message { border: 2px solid var(--mmwx-ink); border-radius: 12px; box-shadow: 3px 3px 0 var(--mmwx-ink); }
-.modal { border: 2px solid var(--mmwx-ink); border-radius: 16px; box-shadow: 5px 5px 0 var(--mmwx-ink); }
+#modal_overlay { background: rgba(25,36,55,.42); }
+.modal, .alert-message {
+  border: 2px solid var(--mmwx-ink);
+  border-radius: 16px !important;
+  box-shadow: 4px 4px 0 var(--mmwx-ink);
+  overflow-wrap: anywhere;
+}
+#modal_overlay > .modal { max-width: min(600px, calc(100% - 1.5rem)); min-width: 0; }
+#modal_overlay > .modal:is(.cbi-modal, .uci-dialog) { max-width: min(90%, calc(100% - 1.5rem)); }
+.modal > h4 { margin-bottom: 1rem; border-radius: 14px 14px 0 0; background: #eff8fa; color: var(--mmwx-ink); font-weight: 800; box-shadow: none; }
+.modal .button-row { gap: .6rem; flex-wrap: wrap; }
+.alert-message { max-width: calc(100vw - 2rem); }
+.alert-message.warning { background: #fff3d4; color: #563c16; }
+.alert-message.error { background: #ffe5e6; color: #65212a; }
+.alert-message.success { background: #e1f9e8; color: #153e29; }
+.cbi-tooltip { max-width: min(32rem, 90vw); border-radius: 9px; white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-width: 768px) {
+  #modal_overlay > .modal { width: calc(100% - 1.5rem); max-width: none; margin-block: 1.5rem; }
+}
 footer, footer a { color: #475569; }
 
 /* The installed file assistant has its own DOM, distinct from LuCI's file picker. */
@@ -302,12 +688,18 @@ footer, footer a { color: #475569; }
   display: flex !important;
   align-items: center;
   gap: .5rem;
+  padding: .5rem .65rem .6rem;
+  margin-bottom: .65rem;
   background: #f2faf4;
   border: 1px solid #bdd9c5;
   border-radius: 10px;
 }
 [data-page="admin-system-fileassistant"] .fb-container .upload-container .upload-file { min-width: 0; }
 [data-page="admin-system-fileassistant"] #list-content .cbi-section-table-row { border-radius: 10px; }
+@media (min-width: 1201px) {
+  [data-page="admin-system-fileassistant"] #list-content td.cbi-section-table-cell .cbi-button + .cbi-button { margin-left: .4rem; }
+  [data-page="admin-system-fileassistant"] #list-content td:first-child { padding-block: .85rem; font-size: .9rem; }
+}
 [data-page="admin-system-fileassistant"] #list-content .cbi-section-table-row > td:first-child { text-align: left; }
 [data-page="admin-system-fileassistant"] #list-content td.folder-icon strong,
 [data-page="admin-system-fileassistant"] #list-content td.file-icon strong { overflow-wrap: anywhere; }

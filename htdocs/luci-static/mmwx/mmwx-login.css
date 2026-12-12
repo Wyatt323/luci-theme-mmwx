@@ -508,30 +508,29 @@ body.mmwx-auth::before, body.mmwx-auth::after {
 }
 body.mmwx-auth::before { left: 8%; top: 13%; }
 body.mmwx-auth::after { right: 10%; bottom: 15%; }
-body.mmwx-auth #modal_overlay { background: transparent; }
+body.mmwx-auth #modal_overlay {
+	display: flex;
+	flex-direction: column;
+	padding: 20px 0 25px;
+	background: transparent;
+}
 body.mmwx-auth #modal_overlay > .modal.login {
+	flex: none;
 	width: min(90vw, 465px);
+	min-width: 0;
 	max-width: 465px;
-	margin: max(60px, calc((100vh - 440px) / 2)) auto 60px;
+	margin: auto;
 	padding: 29px 27px 24px;
 }
 body.mmwx-auth .modal.login > h4 {
-	margin: 0 0 4px;
+	margin: 0 0 20px;
 	font-family: Georgia, "Times New Roman", serif;
 	font-style: italic;
 	font-size: 29px;
 	text-align: center;
 }
-.mmwx-login-intro {
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	gap: 7px;
-	margin: 0 0 23px;
-	color: #475569;
-	font-weight: 800;
-}
-.mmwx-login-mark { color: #ec87a2; font-size: 18px; }
+/* Older LuCI installations can cache the previous login view separately. */
+body.mmwx-auth .modal.login > .mmwx-login-intro { display: none; }
 body.mmwx-auth .modal.login .cbi-map,
 body.mmwx-auth .modal.login .cbi-section {
 	margin: 0;
@@ -542,6 +541,8 @@ body.mmwx-auth .modal.login .cbi-section {
 }
 body.mmwx-auth .modal.login .cbi-value {
 	display: block;
+	padding: 0;
+	border: 0;
 	margin: 0 0 16px;
 }
 body.mmwx-auth .modal.login .cbi-value-title {
@@ -554,6 +555,13 @@ body.mmwx-auth .modal.login .cbi-value-title {
 }
 body.mmwx-auth .modal.login .cbi-value-field { display: block; width: 100%; margin: 0; }
 body.mmwx-auth .modal.login input:not([type="checkbox"]):not([type="radio"]) { width: 100%; min-height: 45px; border-color: var(--mmwx-ink); }
+body.mmwx-auth .modal.login > .alert-message.error {
+	padding: 10px 12px;
+	border: 2px solid #aa3950;
+	box-shadow: 2px 2px 0 var(--mmwx-ink);
+	line-height: 1.45;
+	overflow-wrap: anywhere;
+}
 body.mmwx-auth .modal.login > button.important {
 	width: 100%;
 	min-height: 46px;

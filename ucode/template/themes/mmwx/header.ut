@@ -22,10 +22,10 @@
 		{% if (blank_page): %}
 		<link rel="stylesheet" href="{{ media }}/cascade.css">
 		<link rel="stylesheet" media="only screen and (max-device-width: 854px)" href="{{ media }}/mobile.css">
-		<link rel="stylesheet" href="{{ media }}/mmwx-login.css">
+		<link rel="stylesheet" href="{{ media }}/mmwx-login.css?v=4">
 		{% else %}
-		<link rel="stylesheet" href="{{ media }}/css/cascade.css">
-		<link rel="stylesheet" href="{{ media }}/mmwx.css">
+		<link rel="stylesheet" href="{{ media }}/css/cascade.css?v=4">
+		<link rel="stylesheet" href="{{ media }}/mmwx.css?v=4">
 		{% endif %}
 		<link rel="icon" href="{{ media }}/logo.svg" sizes="any">
 		{% if (node?.css): %}
