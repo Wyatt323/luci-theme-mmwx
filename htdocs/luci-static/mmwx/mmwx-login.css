@@ -548,13 +548,30 @@ body.mmwx-auth .modal.login .cbi-value {
 body.mmwx-auth .modal.login .cbi-value-title {
 	display: block;
 	width: auto;
-	margin: 0 0 6px;
+	padding: 0;
+	margin: 0 0 8px;
 	float: none;
+	color: #344563;
 	font-size: 14px;
+	font-weight: 700;
+	line-height: 20px;
 	text-align: left;
 }
 body.mmwx-auth .modal.login .cbi-value-field { display: block; width: 100%; margin: 0; }
-body.mmwx-auth .modal.login input:not([type="checkbox"]):not([type="radio"]) { width: 100%; min-height: 45px; border-color: var(--mmwx-ink); }
+.mmwx-auth #modal_overlay .login input:is([type="text"], [type="password"]) {
+	display: block;
+	width: 100%;
+	height: 46px;
+	padding: 0 14px;
+	color: #233149;
+	caret-color: var(--mmwx-green);
+	font: 500 16px/1.375 "Segoe UI", "PingFang SC", "Microsoft YaHei UI", system-ui, sans-serif;
+	letter-spacing: .015em;
+}
+.mmwx-auth #modal_overlay .login input[type="password"] {
+	font-family: Arial, sans-serif;
+	letter-spacing: .18em;
+}
 body.mmwx-auth .modal.login > .alert-message.error {
 	padding: 10px 12px;
 	border: 2px solid #aa3950;
