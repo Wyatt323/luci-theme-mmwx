@@ -72,7 +72,18 @@
       document.querySelectorAll('[data-tab-title]').forEach(pane => pane.dataset.tabActive = String(pane.id === link.hash.slice(1)));
     }));
     const sidebar = document.querySelector('#mainmenu'), right = document.querySelector('.main-right'), mask = document.querySelector('.darkMask'), toggler = document.querySelector('.showSide');
-    function toggleSidebar() { [sidebar, right, mask, toggler].forEach(el => el.classList.toggle('active')); }
+    toggler.setAttribute('aria-controls', 'mainmenu');
+    toggler.setAttribute('aria-expanded', 'false');
+    function toggleSidebar() {
+      const open = !toggler.classList.contains('active');
+      [sidebar, right, mask, toggler].forEach(el => el.classList.toggle('active', open));
+      toggler.setAttribute('aria-expanded', String(open));
+    }
+    toggler.addEventListener('keydown', event => {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      event.preventDefault();
+      if (!event.repeat) toggler.click();
+    });
     toggler.addEventListener('click', toggleSidebar); mask.addEventListener('click', toggleSidebar);
     document.querySelectorAll('.main-left .menu').forEach(link => link.addEventListener('click', event => {
       event.preventDefault(); const menu = link.nextElementSibling, wasOpen = menu.classList.contains('active');

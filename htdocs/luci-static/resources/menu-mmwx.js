@@ -36,7 +36,18 @@
 };
 return baseclass.extend({__init__:function(){ui.menu.load().then(L.bind(this.render,this));},render:function(tree){var node=tree;var url='';this.renderModeMenu(node);if(L.env.dispatchpath.length>=3){for(var i=0;i<3&&node;i++){node=node.children[L.env.dispatchpath[i]];url=url+(url?'/':'')+L.env.dispatchpath[i];}
 if(node){this.renderTabMenu(node,url);}}
-var sidebarToggle=document.querySelector('a.showSide');var darkMask=document.querySelector('.darkMask');if(sidebarToggle){sidebarToggle.addEventListener('click',ui.createHandlerFn(this,'handleSidebarToggle'));}
+const sidebarToggle = document.querySelector('a.showSide');
+const darkMask = document.querySelector('.darkMask');
+if (sidebarToggle) {
+  sidebarToggle.setAttribute('aria-controls', 'mainmenu');
+  sidebarToggle.setAttribute('aria-expanded', 'false');
+  sidebarToggle.addEventListener('click', ui.createHandlerFn(this, 'handleSidebarToggle'));
+  sidebarToggle.addEventListener('keydown', function(ev) {
+    if (ev.key !== 'Enter' && ev.key !== ' ') return;
+    ev.preventDefault();
+    if (!ev.repeat) this.click();
+  });
+}
 if(darkMask){darkMask.addEventListener('click',ui.createHandlerFn(this,'handleSidebarToggle'));}},handleMenuExpand:function(ev){
   var target=ev.currentTarget;
   var slideMenu=target.nextElementSibling;
@@ -67,4 +78,8 @@ menu.style.display='';},renderTabMenu:function(tree,url,level){var container=doc
 for(var i=0;i<children.length;i++){var child=children[i];var isActive=(L.env.dispatchpath[currentLevel+2]===child.name);var activeClass=isActive?' active':'';var className='tabmenu-item-%s %s'.format(child.name,activeClass);var tabItem=E('li',{'class':className},[E('a',{'href':L.url(url,child.name)},[_(child.title)])]);tabContainer.appendChild(tabItem);if(isActive){activeNode=child;}}
 if(container){container.appendChild(tabContainer);container.style.display='';if(activeNode){var nestedTabs=this.renderTabMenu(activeNode,url+'/'+activeNode.name,currentLevel);if(nestedTabs.children.length>0){container.appendChild(nestedTabs);}}}
 return tabContainer;},handleSidebarToggle:function(ev){var showSideButton=document.querySelector('a.showSide');var sidebar=document.querySelector('#mainmenu');var darkMask=document.querySelector('.darkMask');var scrollbarArea=document.querySelector('.main-right');if(!showSideButton||!sidebar||!darkMask||!scrollbarArea){console.warn('Sidebar toggle elements not found');return;}
-if(showSideButton.classList.contains('active')){showSideButton.classList.remove('active');sidebar.classList.remove('active');scrollbarArea.classList.remove('active');darkMask.classList.remove('active');}else{showSideButton.classList.add('active');sidebar.classList.add('active');scrollbarArea.classList.add('active');darkMask.classList.add('active');}}});
+const open = !showSideButton.classList.contains('active');
+for (const el of [showSideButton, sidebar, scrollbarArea, darkMask])
+  el.classList.toggle('active', open);
+showSideButton.setAttribute('aria-expanded', String(open));
+}});

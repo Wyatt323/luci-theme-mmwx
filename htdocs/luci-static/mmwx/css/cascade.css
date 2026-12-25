@@ -1637,25 +1637,6 @@ tr > th,
   flex-wrap: wrap;
   gap: 1rem;
 }
-.control-group input {
-  border-right-width: 0;
-  margin-right: 0;
-}
-.control-group input + button {
-  border-bottom-left-radius: 0;
-  border-top-left-radius: 0;
-  margin-left: 0;
-  border-left-width: 0;
-}
-.control-group:has(> input:first-child + .cbi-button) {
-  gap: 0 !important;
-}
-.control-group:has(> input:first-child + .cbi-button) input {
-  border-top-right-radius: 0;
-  border-bottom-right-radius: 0;
-  width: 15.5rem;
-  min-width: 15.5rem;
-}
 .control-group > * {
   vertical-align: middle;
 }
@@ -3444,17 +3425,6 @@ pre.command-output {
   margin: 0 1.25rem 1rem 1.25rem;
   margin-bottom: 1rem;
 }
-[data-page="admin-system-package-manager"] .controls div:nth-child(5) > label {
-  margin-bottom: 5px;
-}
-[data-page="admin-system-package-manager"] .controls div:nth-child(5) > div label {
-  margin-top: 1rem;
-}
-[data-page="admin-system-package-manager"] .controls div:nth-child(5) > div label input {
-  top: -2px;
-  right: 0;
-  vertical-align: middle;
-}
 [data-page="admin-system-reboot"] p {
   padding-left: 1.5rem;
 }
@@ -3547,19 +3517,6 @@ pre.command-output {
   flex-direction: row;
   align-items: center;
   flex: 1;
-}
-[data-page="admin-network-diagnostics"] .tr .td input {
-  margin: 0 !important;
-  border-right: none !important;
-  border-bottom-right-radius: 0 !important;
-  border-top-right-radius: 0 !important;
-}
-[data-page="admin-network-diagnostics"] .tr .td .cbi-dropdown,
-[data-page="admin-network-diagnostics"] .tr .td .cbi-button {
-  height: 2.5rem;
-  border-left: none !important;
-  border-bottom-left-radius: 0 !important;
-  border-top-left-radius: 0 !important;
 }
 [data-page="admin-network-diagnostics"] .tr .td .cbi-dropdown .more,
 [data-page="admin-network-diagnostics"] .tr .td .cbi-button .more {
