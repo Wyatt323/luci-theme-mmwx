@@ -7,7 +7,7 @@ LUCI_DEPENDS:=+luci-base +ucode-mod-fs +ucode-mod-ubus +nlbwmon
 LUCI_URL:=https://github.com/Wyatt323/luci-theme-mmwx
 PKG_LICENSE:=Apache-2.0
 PKG_VERSION:=0.1.0
-PKG_RELEASE:=7
+PKG_RELEASE:=8
 LUCI_MINIFY_CSS:=0
 LUCI_MINIFY_JS:=0
 

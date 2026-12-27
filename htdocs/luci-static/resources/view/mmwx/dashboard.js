@@ -96,7 +96,7 @@ return view.extend({
 <small>客户端按近期活跃的 IPv4 邻居统计，流量约每 30 秒更新。今日累计从零点或采集启动时起算。</small>
 <dialog><div class="row"><h2></h2><button>关闭</button></div><div class="info"></div></dialog>
 </main>`;
-        const css = E('link',{rel:'stylesheet',href:L.env.resource + '/../mmwx/dashboard.css?v=7'});
+        const css = E('link',{rel:'stylesheet',href:L.env.resource + '/../mmwx/dashboard.css?v=8'});
         root.prepend(css);
         root.querySelectorAll('[data-i]').forEach(i => { i.outerHTML=icon(i.dataset.i); });
         $('header button').onclick = () => location.assign(L.url('admin','system','reboot'));
