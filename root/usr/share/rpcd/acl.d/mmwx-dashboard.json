@@ -1,0 +1,6 @@
+{
+  "mmwx-dashboard": {
+    "description": "Read MMWX network dashboard",
+    "read": { "ubus": { "mmwx": [ "snapshot" ] } }
+  }
+}

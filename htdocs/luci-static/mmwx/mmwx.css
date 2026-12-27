@@ -32,6 +32,16 @@ body {
 ::selection { background: var(--mmwx-mint); color: #102117; }
 
 /* Preserve Argon's top bar, sidebar dimensions, menu hierarchy and slide timing. */
+.main-left .nav > li > a[data-title="主页"]::before {
+  content: "";
+  position: absolute;
+  left: .8rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 18px;
+  height: 18px;
+  background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 11l9-8 9 8v10h-6v-7H9v7H3z' fill='none' stroke='%2315803d' stroke-width='2'/%3E%3C/svg%3E");
+}
 .main-left { border-right: 2px solid var(--mmwx-ink); box-shadow: 4px 0 0 rgba(45,55,72,.14); }
 .main-left .sidenav-header .brand,
 header .fill .container .flex1 .brand {

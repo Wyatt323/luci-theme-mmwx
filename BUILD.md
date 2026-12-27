@@ -62,6 +62,10 @@ make package/luci-theme-mmwx/clean
 ```sh
 uci -q get luci.main.mediaurlbase
 ls /usr/share/ucode/luci/template/themes/mmwx/header.ut
+/etc/init.d/mmwx-dashboard status
+/etc/init.d/nlbwmon status
+ubus -v list mmwx
+ubus call mmwx snapshot | jsonfilter -e '@.wan.dev'
 wget -qO- http://127.0.0.1/cgi-bin/luci/ | grep '/luci-static/mmwx'
 ```
 

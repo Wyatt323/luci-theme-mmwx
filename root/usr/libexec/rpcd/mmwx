@@ -1,0 +1,11 @@
+#!/bin/sh
+case "$1:$2" in
+  list:) echo '{"snapshot":{}}' ;;
+  call:snapshot)
+    if [ -s /var/run/mmwx/dashboard.json ]; then
+      cat /var/run/mmwx/dashboard.json
+    else
+      echo '{}'
+    fi ;;
+  *) exit 1 ;;
+esac

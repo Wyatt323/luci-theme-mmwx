@@ -1,0 +1,8 @@
+{
+  "admin/mmwx": {
+    "title": "主页",
+    "order": 1,
+    "action": { "type": "view", "path": "mmwx/dashboard" },
+    "depends": { "acl": [ "mmwx-dashboard" ] }
+  }
+}

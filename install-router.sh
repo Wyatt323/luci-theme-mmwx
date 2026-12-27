@@ -25,6 +25,14 @@ echo "Previous theme: ${previous_theme:-unknown}"
 
 cp -R htdocs/. /www/
 cp -R ucode/. /usr/share/ucode/luci/
+cp -R root/usr/. /usr/
+cp root/etc/init.d/mmwx-dashboard /etc/init.d/
+chmod 0755 /etc/init.d/mmwx-dashboard /usr/libexec/rpcd/mmwx
+/etc/init.d/mmwx-dashboard enable
+/etc/init.d/mmwx-dashboard restart
+if [ ! -x /usr/sbin/nlbw ]; then
+    echo "Install nlbwmon for per-device traffic counters."
+fi
 
 uci set luci.themes.MMWX='/luci-static/mmwx'
 uci set luci.main.mediaurlbase='/luci-static/mmwx'
